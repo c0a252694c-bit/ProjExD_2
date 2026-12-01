@@ -1,9 +1,10 @@
+import math
 import os
 import random
 import sys
 import time
 import pygame as pg
-import math
+
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
@@ -73,6 +74,7 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     }
     return kk_dict
 
+
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
     引数：なし
@@ -86,6 +88,7 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
         bb_imgs.append(bb_img)
     bb_accs = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
+
 
 def calc_orientation(org: pg.Rect, dst: pg.Rect,
                      current_xy: tuple[float, float]) -> tuple[float, float]:
@@ -102,6 +105,7 @@ def calc_orientation(org: pg.Rect, dst: pg.Rect,
     if norm < 300:
         return current_xy
     return dx / norm * math.sqrt(50), dy / norm * math.sqrt(50)
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -141,7 +145,7 @@ def main():
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         screen.blit(kk_img, kk_rct)
 
-        idx = min(tmr // 500, 9)
+        idx = min(tmr // 500, 9)  # 約10秒ごとに1段階
         bb_img = bb_imgs[idx]
         bb_rct.width = bb_img.get_rect().width
         bb_rct.height = bb_img.get_rect().height
