@@ -3,7 +3,7 @@ import random
 import sys
 import time
 import pygame as pg
-
+import math
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
@@ -87,6 +87,22 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     bb_accs = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
 
+def calc_orientation(org: pg.Rect, dst: pg.Rect,
+                     current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    引数1 org：爆弾Rect
+    引数2 dst：こうかとんRect
+    引数3 current_xy：現在の速度ベクトル
+    戻り値：ノルムが√50に正規化した方向ベクトルのタプル
+    （距離が300未満の場合は現在の方向をそのまま返す）
+    """
+    dx = dst.centerx - org.centerx
+    dy = dst.centery - org.centery
+    norm = math.sqrt(dx ** 2 + dy ** 2)
+    if norm < 300:
+        return current_xy
+    return dx / norm * math.sqrt(50), dy / norm * math.sqrt(50)
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -129,6 +145,7 @@ def main():
         bb_img = bb_imgs[idx]
         bb_rct.width = bb_img.get_rect().width
         bb_rct.height = bb_img.get_rect().height
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
         yoko, tate = check_bound(bb_rct)
         if not yoko:
             vx *= -1
